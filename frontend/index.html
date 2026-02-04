@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MontIA Chatbot</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // Verificación de sesión (opcional)
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        console.log('Modo invitado activo');
+        return;
+      }
+
+      try {
+        const res = await fetch('http://127.0.0.1:3000/api/auth/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Sesión inválida');
+      } catch (err) {
+        console.warn('Sesión expirada o inválida, pasando a modo invitado:', err);
+        localStorage.removeItem('auth_token');
+        // No redirigimos, permitimos usar como invitado
+      }
+    });
+  </script>
+</head>
+
+<body>
+  <!-- Botón de menú lateral -->
+  <button id="toggle-history" class="toggle-btn">☰</button>
+  <br>
+
+  <!-- Barra lateral izquierda -->
+  <aside id="history-panel" class="history-panel">
+    <div class="history-header">
+      <div class="button-row">
+        <br><br>
+        <button id="new-chat" class="action-btn">Nueva</button>
+      </div>
+      <h2>Conversaciones</h2>
+    </div>
+    <ul id="history-list" class="history-list"></ul>
+  </aside>
+
+  <!-- Botón de Salir (Top Right) -->
+  <button id="logout-btn" class="logout-floating-btn">Cerrar Sesión</button>
+
+  <!-- Contenedor principal del chatbot -->
+  <div class="chat-container">
+    <header class="chat-header">
+      <h1>MontIA Chatbot</h1>
+      <p class="subtitle">Tu asistente académico inteligente</p>
+    </header>
+
+    <div id="chat-box" class="chat-box"></div>
+
+    <form id="chat-form" class="chat-form">
+      <input id="user-input" type="text" placeholder="Escribe tu mensaje..." autocomplete="off" />
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <!-- Panel de filtros (nuevo) -->
+  <div id="filters-panel" class="filters-panel">
+    <h3>Filtros de búsqueda</h3>
+
+    <label>Rango de años:</label>
+    <div class="year-range">
+      <input type="number" id="yearMin" placeholder="Desde (ej. 2020)">
+      <input type="number" id="yearMax" placeholder="Hasta (ej. 2025)">
+    </div>
+
+    <label>Tipo de artículo:</label>
+    <select id="articleType">
+      <option value="">Todos</option>
+      <option value="journal">Journal</option>
+      <option value="scientific">Científico</option>
+      <option value="conference">Conferencia</option>
+    </select>
+
+    <label>Idioma:</label>
+    <select id="language">
+      <option value="">Todos</option>
+      <option value="en">Inglés</option>
+      <option value="es">Español</option>
+      <option value="pt">Portugués</option>
+    </select>
+
+    <label>Acceso abierto:</label>
+    <select id="openAccess">
+      <option value="">Todos</option>
+      <option value="true">Solo Open Access</option>
+      <option value="false">Sin restricción</option>
+    </select>
+
+    <label>Palabra clave:</label>
+    <input type="text" id="keyword" placeholder="Ej. deep learning">
+
+    <button id="applyFiltersBtn">Aplicar filtros</button>
+  </div>
+
+  <script src="chatbot.js"></script>
+</body>
+
+</html>
